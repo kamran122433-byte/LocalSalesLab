@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Local Sales Lab</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Roboto', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f4f4;
+            color: #333;
+            line-height: 1.6;
+        }
+        header {
+            background-color: #4A90E2;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        nav {
+            background-color: #e0e0e0;
+            padding: 10px;
+            text-align: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        nav a {
+            color: #333;
+            margin: 0 15px;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        nav a:hover {
+            text-decoration: underline;
+        }
+        section {
+            max-width: 800px;
+            margin: 20px auto;
+            padding: 20px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1, h2 {
+            color: #4A90E2;
+        }
+        button {
+            background-color: #4A90E2;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            margin: 10px 0;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        button:hover {
+            background-color: #357ABD;
+        }
+        input, textarea {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-family: inherit;
+        }
+        .chat-box {
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            padding: 10px;
+            height: 300px;
+            overflow-y: auto;
+            background: #f9f9f9;
+            margin: 10px 0;
+        }
+        .chat-message {
+            margin: 5px 0;
+        }
+        .user { text-align: right; color: blue; }
+        .ai { text-align: left; color: green; }
+        .certificate {
+            border: 3px solid #4A90E2;
+            padding: 20px;
+            text-align: center;
+            margin: 20px 0;
+            background: #f9f9f9;
+        }
+        .hidden {
+            display: none;
+        }
+        ul {
+            list-style-type: disc;
+            padding-left: 20px;
+        }
+        ol {
+            padding-left: 20px;
+        }
+        footer {
+            background-color: #e0e0e0;
+            text-align: center;
+            padding: 10px;
+            margin-top: 20px;
+        }
+        @media (max-width: 768px) {
+            nav a {
+                display: block;
+                margin: 10px 0;
+            }
+            section {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Local Sales Lab</h1>
+    </header>
+    <nav>
+        <a href="#home">Home</a>
+        <a href="#practice">AI Pitch Practice</a>
+        <a href="#certificate">Experience & Certificate</a>
+        <a href="#how">How It Works</a>
+        <a href="#future">Future Scope</a>
+    </nav>
+
+    <section id="home">
+        <h2>Learn Sales by Doing, Not Just Studying</h2>
+        <p>Practice real customer pitching, gain experience, and earn certificates — even without a job.</p>
+        <button onclick="document.getElementById('practice').scrollIntoView({behavior: 'smooth'})">Start Pitch Practice</button>
+    </section>
+
+    <section id="practice">
+        <h2>AI Pitch Practice</h2>
+        <p>Type your pitch below and interact with the AI customer.</p>
+        <div class="chat-box" id="chat-box">
+            <div class="chat-message ai">AI Customer: Hello, how can I help you?</div>
+        </div>
+        <input type="text" id="pitch-input" placeholder="Type your pitch...">
+        <button onclick="sendPitch()">Send Pitch</button>
+        <div id="feedback-display" style="margin-top: 20px;"></div>
+    </section>
+
+    <section id="certificate">
+        <h2>Experience & Certificate</h2>
+        <div id="cert-form">
+            <input type="text" id="student-name" placeholder="Student Name" required>
+            <input type="text" id="course" placeholder="Course (e.g. B.Com / BBA / BA)" required>
+            <input type="text" id="year" placeholder="Academic Year (e.g. 2nd Year / Final Year)" required>
+            <button onclick="generateCertificate()">Generate Certificate</button>
+        </div>
+        <div id="certificate-preview" class="certificate hidden">
+            <h3>Certificate of Sales Pitch Experience</h3>
+            <p>This is to certify that <span id="cert-name"></span>,<br>
+            a student of <span id="cert-course"></span>, <span id="cert-year"></span>,<br>
+            has successfully completed sales pitch practice<br>
+            at Local Sales Lab.</p>
+            <p>Issued by Local Sales Lab</p>
+        </div>
+    </section>
+
+    <section id="how">
+        <h2>How It Works</h2>
+        <ol>
+            <li>Practice pitch</li>
+            <li>Handle objections</li>
+            <li>Receive feedback</li>
+            <li>Generate certificate</li>
+        </ol>
+    </section>
+
+    <section id="future">
+        <h2>Future Scope</h2>
+        <ul>
+            <li>Local business live pitching</li>
+            <li>Internship tie-ups</li>
+            <li>Advanced AI feedback</li>
+        </ul>
+    </section>
+
+    <footer>
+        <p>Made by Kamran Khan</p>
+    </footer>
+
+    <script>
+        let chatState = 0;
+        const responses = [
+            "AI Customer: Not interested.",
+            "AI Customer: I am busy right now.",
+            "AI Customer: Tell me quickly."
+        ];
+
+        function sendPitch() {
+            const input = document.getElementById('pitch-input').value;
+            if (input) {
+                const chatBox = document.getElementById('chat-box');
+                chatBox.innerHTML += `<div class="chat-message user">You: ${input}</div>`;
+                const aiResponse = responses[chatState % responses.length];
+                chatBox.innerHTML += `<div class="chat-message ai">${aiResponse}</div>`;
+                chatState++;
+                document.getElementById('pitch-input').value = '';
+                chatBox.scrollTop = chatBox.scrollHeight;
+                if (chatState > 1) {
+                    document.getElementById('feedback-display').innerHTML = '<p>Good objection handling. Try to be more confident.</p>';
+                }
+            }
+        }
+
+        function generateCertificate() {
+            const name = document.getElementById('student-name').value;
+            const course = document.getElementById('course').value;
+            const year = document.getElementById('year').value;
+            if (name && course && year) {
+                document.getElementById('cert-name').textContent = name;
+                document.getElementById('cert-course').textContent = course;
+                document.getElementById('cert-year').textContent = year;
+                document.getElementById('cert-form').classList.add('hidden');
+                document.getElementById('certificate-preview').classList.remove('hidden');
+            } else {
+                alert('Please fill all fields.');
+            }
+        }
+    </script>
+</body>
+</html>
